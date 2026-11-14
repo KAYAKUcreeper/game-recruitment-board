@@ -113,18 +113,20 @@
 
 ### Tests for User Story 3
 
-- [ ] T028 [P] [US3] `backend/src/test/java/com/gamerecruitment/recruitment/contract/JoinAndMeetingInfoContractTest.java`に参加201、合流情報200/未登録表示、401/403/404/409、OWN_RECRUITMENT、ALREADY_PARTICIPATING、FULL/CLOSED/CANCELLED/STARTED、公開JSONの非漏えいを先に作る。
-- [ ] T029 [US3] `backend/src/test/java/com/gamerecruitment/recruitment/integration/ConcurrentParticipationTest.java`に残り1枠へ10人同時参加で成功1、同一人同時参加1行、親lock待機中にClockが開始時刻へ達した要求の拒否、DB人数/公開count/配列一致を先に作る。
-- [ ] T030 [P] [US3] `frontend/src/features/recruitment/components/ParticipationActions.test.tsx`と`MeetingInfoPanel.test.tsx`に参加成功、各409理由、未登録表示、権限403、401、503時の成功誤表示なしを先に作る。
+- [X] T028 [P] [US3] `backend/src/test/java/com/gamerecruitment/recruitment/contract/JoinAndMeetingInfoContractTest.java`に参加201、合流情報200/未登録表示、401/403/404/409、OWN_RECRUITMENT、ALREADY_PARTICIPATING、FULL/CLOSED/CANCELLED/STARTED、公開JSONの非漏えいを先に作る。
+- [X] T029 [US3] `backend/src/test/java/com/gamerecruitment/recruitment/integration/ConcurrentParticipationTest.java`に残り1枠へ10人同時参加で成功1、同一人同時参加1行、親lock待機中にClockが開始時刻へ達した要求の拒否、DB人数/公開count/配列一致を先に作る。
+- [X] T030 [P] [US3] `frontend/src/features/recruitment/components/ParticipationActions.test.tsx`と`MeetingInfoPanel.test.tsx`に参加成功、各409理由、未登録表示、権限403、401、503時の成功誤表示なしを先に作る。
 
 ### Implementation for User Story 3
 
-- [ ] T031 [US3] `backend/src/main/java/com/gamerecruitment/recruitment/application/JoinRecruitment.java`に募集者以外・未参加・OPEN・空きありを親lock後/最終Clockで確認して参加行INSERTする処理を実装し、複合PK競合もALREADY_PARTICIPATINGへ変換する。
-- [ ] T032 [US3] `backend/src/main/java/com/gamerecruitment/recruitment/application/GetMeetingInfo.java`とpersistence adapterにreadOnly=falseの短期transaction、親行FOR SHARE、本人参加の別SQL、募集者全状態可/参加者は開始前かつ中止前のみ/その他403を実装する。
-- [ ] T033 [US3] `RecruitmentCommandController.java`へPOST participation/meを、`backend/src/main/java/com/gamerecruitment/recruitment/adapter/web/MeetingInfoController.java`へprivate GETを実装し、requestからaccountIdを受け取らず、commit後の公開detailまたはregistered/textだけを返す。
-- [ ] T034 [US3] `frontend/src/features/recruitment/components/ParticipationActions.tsx`、`MeetingInfoPanel.tsx`、`RecruitmentDetailPage.tsx`に参加操作、最新detail反映、権限別の合流情報取得、ログアウト/401/期限到達時のprivate state削除を実装する。
+- [X] T031 [US3] `backend/src/main/java/com/gamerecruitment/recruitment/application/JoinRecruitment.java`に募集者以外・未参加・OPEN・空きありを親lock後/最終Clockで確認して参加行INSERTする処理を実装し、複合PK競合もALREADY_PARTICIPATINGへ変換する。
+- [X] T032 [US3] `backend/src/main/java/com/gamerecruitment/recruitment/application/GetMeetingInfo.java`とpersistence adapterにreadOnly=falseの短期transaction、親行FOR SHARE、本人参加の別SQL、募集者全状態可/参加者は開始前かつ中止前のみ/その他403を実装する。
+- [X] T033 [US3] `RecruitmentCommandController.java`へPOST participation/meを、`backend/src/main/java/com/gamerecruitment/recruitment/adapter/web/MeetingInfoController.java`へprivate GETを実装し、requestからaccountIdを受け取らず、commit後の公開detailまたはregistered/textだけを返す。
+- [X] T034 [US3] `frontend/src/features/recruitment/components/ParticipationActions.tsx`、`MeetingInfoPanel.tsx`、`RecruitmentDetailPage.tsx`に参加操作、最新detail反映、権限別の合流情報取得、ログアウト/401/期限到達時のprivate state削除を実装する。
 
 **Checkpoint**: P1の検索・作成・参加・合流準備が一続きで動作する。
+
+2026-11-14: T028〜T034を検証済み。参加/合流情報API、実DBの同時参加・ロック待機中の期限到達、Reactの参加操作・権限別表示・ログアウト/期限到達/遅延応答時の秘密情報消去を確認。マイページ反映はUS6、Hurl・ブラウザE2E・手動受け入れは最終検証で確認する。
 
 ---
 

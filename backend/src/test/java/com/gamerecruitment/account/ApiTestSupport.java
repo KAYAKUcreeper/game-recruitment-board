@@ -39,7 +39,7 @@ public abstract class ApiTestSupport {
   }
 
   public static class MutableClock extends Clock {
-    private Instant now = Instant.parse("2026-10-10T01:00:00Z");
+    private volatile Instant now = Instant.parse("2026-10-10T01:00:00Z");
 
     public void at(Instant now) {
       this.now = now;

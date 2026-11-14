@@ -5,16 +5,40 @@ import com.gamerecruitment.recruitment.adapter.web.generated.model.CreateRecruit
 import com.gamerecruitment.recruitment.application.*;
 import com.gamerecruitment.recruitment.domain.Game;
 import java.util.*;
-import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import com.gamerecruitment.recruitment.adapter.web.generated.api.ParticipationApi;
+import com.gamerecruitment.recruitment.adapter.web.generated.model.RecruitmentDetail;
+import com.gamerecruitment.recruitment.application.port.RecruitmentQueries;
+import java.time.Clock;
 
-@Component
-public class RecruitmentCommandController {
+@RestController
+@RequestMapping("/api")
+public class RecruitmentCommandController implements ParticipationApi {
   private final TransactionalRecruitmentCommands transactions;
   private final CreateRecruitment create;
+  private final JoinRecruitment join;
+  private final RecruitmentQueries queries;
+  private final Clock clock;
+  private final jakarta.servlet.http.HttpServletRequest servletRequest;
 
-  public RecruitmentCommandController(TransactionalRecruitmentCommands transactions, CreateRecruitment create) {
+  public RecruitmentCommandController(TransactionalRecruitmentCommands transactions, CreateRecruitment create,
+      JoinRecruitment join, RecruitmentQueries queries, Clock clock, jakarta.servlet.http.HttpServletRequest servletRequest) {
     this.transactions = transactions;
     this.create = create;
+    this.join=join; this.queries=queries; this.clock=clock; this.servletRequest=servletRequest;
+  }
+
+  public ResponseEntity<RecruitmentDetail> joinRecruitment(UUID recruitmentId) {
+    var current=(com.gamerecruitment.account.adapter.security.CurrentAccountAuthenticator.Current)servletRequest.getAttribute("currentAccount");
+    transactions.execute(() -> {join.execute(recruitmentId,current.account().id());return null;});
+    var result=queries.publicRecruitment(recruitmentId,clock.instant())
+        .orElseThrow(() -> new RecruitmentFailure(RecruitmentFailure.Code.RECRUITMENT_NOT_FOUND));
+    return ResponseEntity.status(201).body(PublicRecruitmentController.detail(result));
+  }
+
+  public ResponseEntity<RecruitmentDetail> cancelParticipation(UUID recruitmentId) {
+    throw new UnsupportedOperationException("Implemented with US4");
   }
 
   public UUID create(CreateRecruitmentRequest request, UUID owner) {

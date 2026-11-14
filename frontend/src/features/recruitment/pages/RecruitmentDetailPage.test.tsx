@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { it, expect, vi, afterEach } from "vitest";
 import RecruitmentDetailPage from "./RecruitmentDetailPage";
+vi.mock("../../account/AuthProvider",()=>({useAuth:()=>({state:null})}));
 afterEach(() => vi.unstubAllGlobals());
 it("renders public information as text with Japan time and participant names", async () => {
   const id = "11111111-1111-1111-1111-111111111111";

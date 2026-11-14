@@ -10,6 +10,7 @@ public class TransactionalRecruitmentCommands {
   public TransactionalRecruitmentCommands(TransactionTemplate transaction) {
     this.transaction = transaction;
     this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+    this.transaction.setReadOnly(false);
   }
 
   public <T> T execute(Supplier<T> command) {

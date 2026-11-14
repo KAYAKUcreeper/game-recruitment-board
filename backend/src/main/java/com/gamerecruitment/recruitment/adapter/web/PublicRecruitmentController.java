@@ -66,7 +66,7 @@ public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
     return ResponseEntity.ok(
         queries
             .publicRecruitment(recruitmentId, clock.instant())
-            .map(this::detail)
+            .map(PublicRecruitmentController::detail)
             .orElseThrow(
                 () -> new RecruitmentFailure(RecruitmentFailure.Code.RECRUITMENT_NOT_FOUND)));
   }
@@ -108,7 +108,7 @@ public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
         profile(value.organizer()));
   }
 
-  private RecruitmentDetail detail(RecruitmentQueries.Detail value) {
+  static RecruitmentDetail detail(RecruitmentQueries.Detail value) {
     return new RecruitmentDetail(
         value.id(),
         GameCode.valueOf(value.game().name()),
@@ -120,10 +120,10 @@ public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
             value.state().name()),
         profile(value.organizer()),
         value.description(),
-        value.participants().stream().map(this::profile).toList());
+        value.participants().stream().map(PublicRecruitmentController::profile).toList());
   }
 
-  private AccountProfile profile(RecruitmentQueries.Profile value) {
+  private static AccountProfile profile(RecruitmentQueries.Profile value) {
     return new AccountProfile(value.id(), value.displayName());
   }
 }

@@ -9,6 +9,12 @@ export interface Summary {
 }
 export interface Detail extends Summary { description: string; participants: Account[] }
 export interface Page { items: Summary[]; page: number; pageSize: 20; hasNext: boolean }
+export interface MeetingInfo { registered: boolean; text: string }
+export function meetingInfo(value: unknown): MeetingInfo {
+  const v=object(value,["registered","text"]);
+  if(typeof v.registered!=="boolean" || typeof v.text!=="string" || [...v.text].length>1000 || v.registered !== (v.text.length>0)) return fail();
+  return {registered:v.registered,text:v.text};
+}
 function fail(): never { throw new Error("API応答の形式が不正です。"); }
 function object(value: unknown, keys: string[]): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return fail();
