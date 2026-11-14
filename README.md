@@ -15,6 +15,20 @@ flowchart LR
 Linux/WSL x86_64、Node.js 22.12以上の22系、DockerとCompose、Python 3が必要。
 Dockerを実行できるユーザーで、リポジトリルートから次を実行する。
 
+設定済みの環境では、次の1コマンドでDB・バックエンド・Reactを起動できる。
+
+```bash
+./scripts/dev.sh
+```
+
+`起動しました`と表示されたら http://localhost:5173/ を開く。
+同じターミナルで **Ctrl+C** を押すと、アプリと開発用DBをまとめて停止する。
+DBデータは削除しない。Docker自体が起動している必要がある。
+ログはGit管理対象外の`.tools/dev/backend.log`と`.tools/dev/frontend.log`に保存する。
+この一括スクリプトと以下の個別起動は同時に実行しない。
+
+初回準備・個別起動:
+
 ```bash
 ./scripts/install-local-jdk.sh
 ./scripts/init-local-env.sh
