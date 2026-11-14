@@ -19,8 +19,9 @@ public final class RecruitmentInput {
   }
 
   public static String meetingInfo(String value) {
-    if (value == null || value.isEmpty() || !NON_SPACE.matcher(value).find()) return "";
-    return text(value, 0, 1000, "meetingInfo");
+    if (value == null) return "";
+    String checked = text(value, 0, 1000, "meetingInfo");
+    return NON_SPACE.matcher(checked).find() ? checked : "";
   }
 
   public static int capacity(int value) {

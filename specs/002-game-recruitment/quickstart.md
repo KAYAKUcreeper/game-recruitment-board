@@ -122,11 +122,21 @@ SC-004/005/007は上の実DB・境界・初期化結果を記録する。
 
 ## 実装中の検証結果（2026-11-07）
 
+### US2再検証（2026-11-14）
+
+- Ubuntu Docker Engine 29.8.1からTestcontainers PostgreSQL 18.4へ接続して検証成功。
+- `CreateRecruitmentContractTest` 5件成功: 201/Location/0人、公開detail、入力境界、未知JSON・型変換拒否・日時検証、401/403/415/503、PUT/PATCH/DELETE 405。
+- `CreateRecruitmentTransactionTest` 2件、`RecruitmentDeadlineTest` 2件成功: commit失敗503/rollback、別接続と再ログイン後の保持、重複表示名でもUUIDで本人判定、期限到達rollback。
+- 既存`AuthenticationContractTest` 2件、`RecruitmentSecurityContractTest` 4件成功。
+- frontend typecheck、Vitest全29件、build成功。作成画面のログイン必須、3ゲーム、項目エラー、改行/JST入力、成功詳細導線を確認。マイページ導線はUS6完成時に接続する。
+- 以下は2026-11-07時点の履歴。Docker停止により未検証だった作成APIは今回の再検証で確認済み。Hurl・ブラウザE2E・手動目標は引き続き未実施。
+
 - TestcontainersのPostgreSQL 18.4へFlyway V1〜V4を適用して成功。開発DBは使用しない。
 - `RecruitmentSecurityContractTest` 4件と`AuthenticationContractTest` 2件が成功。公開GETの不正Cookie許容、private GET/POSTの401、CSRF/Originの403、失効DB障害の503を確認。
 - 存在しない募集の例外が認証側の汎用処理に捕捉され500になる不具合を検出し、掲示板の例外処理を優先して404へ修正。
 - `RecruitmentTransactionTest` 2件が成功。作成・参加・締め切り・キャンセルの保存、キャンセル後の合流情報拒否、例外による作成ロールバックを確認。
 - 掲示板全体の受け入れ、並列参加、Hurl、画面検証は未完了。
+- US2実装中: POST作成のtransaction接続、JWT本人UUID、201/Locationと公開詳細、JSON型・RFC3339検証、React作成画面を追加。JavaコンパイルとDB不要6テスト、frontend型チェック・全24テスト・build、追加の入力境界2テストが成功。作成契約の2テストはDockerデーモン停止により起動前エラーとなり未検証。T021〜T025/T027は残りのテスト・結合確認まで未完了とする。
 - 追加検証: `RecruitmentDeadlineTest` 2件、`RecruitmentCommitTest` 1件、`DependencyTest` 1件、`PublicRecruitmentQueryTest` 2件が成功。処理途中の期限到達でのrollback、commit失敗の伝播、内向き依存、公開検索の絞り込み・ページング・人数整合性を確認。
 - 不正game/page/UUIDの型変換例外が500になっていたため、400 VALIDATION_ERRORへ変換する処理を追加。
 - `PublicRecruitmentContractTest` 3件が成功。ゲーム一覧、空一覧、不正query/UUID、404、公開JSONの秘密情報除外、21件のページングを確認。

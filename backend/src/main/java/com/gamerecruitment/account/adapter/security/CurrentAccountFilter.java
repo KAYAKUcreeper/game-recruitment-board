@@ -32,7 +32,8 @@ public class CurrentAccountFilter extends OncePerRequestFilter {
         "GET".equals(request.getMethod())
             && ("/api/me/recruitments".equals(uri) || uri.endsWith("/meeting-info"));
     boolean protectedRecruitmentPost =
-        "POST".equals(request.getMethod()) && uri.startsWith("/api/recruitments");
+        java.util.Set.of("POST", "PUT", "PATCH", "DELETE").contains(request.getMethod())
+            && (uri.equals("/api/recruitments") || uri.startsWith("/api/recruitments/"));
     return !"/api/auth/me".equals(uri)
         && !protectedRecruitmentGet
         && !protectedRecruitmentPost;

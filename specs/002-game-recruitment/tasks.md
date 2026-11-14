@@ -88,18 +88,20 @@
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] `backend/src/test/java/com/gamerecruitment/recruitment/contract/CreateRecruitmentContractTest.java`に201＋Location、0人、公開detail、400/401/403/415/503、未知JSON、capacity小数/文字列、offsetなし/秒あり/不実在/現在以前、meetingInfo非公開、PUT/PATCH/DELETE 405を先に作る。
-- [ ] T022 [P] [US2] `backend/src/test/java/com/gamerecruitment/recruitment/integration/CreateRecruitmentTransactionTest.java`にlock/最終判定までにClockがstartsAtへ達したrollback、commit失敗503、DB再接続後保持、表示名重複でもorganizer UUIDを使うことを先に作る。
-- [ ] T023 [P] [US2] `frontend/src/features/recruitment/pages/CreateRecruitmentPage.test.tsx`に3ゲーム、title 1/100、description 1/2000、meetingInfo 0/1000、Unicode/改行保持、capacity 1/9、JST分入力、入力項目エラー、作成成功導線を先に作る。
+- [X] T021 [P] [US2] `backend/src/test/java/com/gamerecruitment/recruitment/contract/CreateRecruitmentContractTest.java`に201＋Location、0人、公開detail、400/401/403/415/503、未知JSON、capacity小数/文字列、offsetなし/秒あり/不実在/現在以前、meetingInfo非公開、PUT/PATCH/DELETE 405を先に作る。
+- [X] T022 [P] [US2] `backend/src/test/java/com/gamerecruitment/recruitment/integration/CreateRecruitmentTransactionTest.java`にlock/最終判定までにClockがstartsAtへ達したrollback、commit失敗503、DB再接続後保持、表示名重複でもorganizer UUIDを使うことを先に作る。
+- [X] T023 [P] [US2] `frontend/src/features/recruitment/pages/CreateRecruitmentPage.test.tsx`に3ゲーム、title 1/100、description 1/2000、meetingInfo 0/1000、Unicode/改行保持、capacity 1/9、JST分入力、入力項目エラー、作成成功導線を先に作る。
 
 ### Implementation for User Story 2
 
-- [ ] T024 [US2] `backend/src/main/java/com/gamerecruitment/recruitment/application/CreateRecruitment.java`にJWT本人UUID、入力条件、Clockによる未来性、参加0、両flag false、meetingInfo空白未登録、最終時刻再確認を実装し、`JdbcRecruitmentRepository`のINSERTへ接続する。
-- [ ] T025 [US2] `backend/src/main/java/com/gamerecruitment/recruitment/adapter/web/RecruitmentCommandController.java`にPOST /recruitmentsを実装し、生成requestを内側へ変換、201/Location/公開detailをcommit後に返す。organizerIdをrequestから受け取らない。
-- [ ] T026 [P] [US2] `frontend/src/features/recruitment/input.ts`と`api/commands.ts`にコードポイント/White_Space、capacity整数、JSTの`datetime-local`へ`+09:00`を明示する変換、POSTの実行時応答検証を実装する。
+- [X] T024 [US2] `backend/src/main/java/com/gamerecruitment/recruitment/application/CreateRecruitment.java`にJWT本人UUID、入力条件、Clockによる未来性、参加0、両flag false、meetingInfo空白未登録、最終時刻再確認を実装し、`JdbcRecruitmentRepository`のINSERTへ接続する。
+- [X] T025 [US2] `backend/src/main/java/com/gamerecruitment/recruitment/adapter/web/RecruitmentCommandController.java`にPOST /recruitmentsを実装し、生成requestを内側へ変換、201/Location/公開detailをcommit後に返す。organizerIdをrequestから受け取らない。
+- [X] T026 [P] [US2] `frontend/src/features/recruitment/input.ts`と`api/commands.ts`にコードポイント/White_Space、capacity整数、JSTの`datetime-local`へ`+09:00`を明示する変換、POSTの実行時応答検証を実装する。
 - [ ] T027 [US2] `frontend/src/features/recruitment/pages/CreateRecruitmentPage.tsx`と`frontend/src/App.tsx`にログイン必須の作成画面、textareaによる改行保持、修正可能な項目エラー、成功後の詳細/マイページ導線を実装する。
 
 **Checkpoint**: US2で募集作成と公開確認が独立して動作する。
+
+2026-11-14: T021〜T026を検証済み。T022の期限到達rollbackは既存`RecruitmentDeadlineTest`と併せて検証。T023の入力境界は`input.test.ts`も参照。T027は作成画面・詳細導線まで実装済みで、マイページ導線をT048の画面完成時に接続してから完了とする。
 
 ---
 

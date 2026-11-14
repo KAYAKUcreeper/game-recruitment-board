@@ -39,6 +39,9 @@ public class SecurityConfiguration {
                     .authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/recruitments", "/api/recruitments/**")
                     .authenticated()
+                    .requestMatchers(HttpMethod.PUT, "/api/recruitments", "/api/recruitments/**").authenticated()
+                    .requestMatchers(HttpMethod.PATCH, "/api/recruitments", "/api/recruitments/**").authenticated()
+                    .requestMatchers(HttpMethod.DELETE, "/api/recruitments", "/api/recruitments/**").authenticated()
                     .requestMatchers(
                         HttpMethod.GET,
                         "/api/games",

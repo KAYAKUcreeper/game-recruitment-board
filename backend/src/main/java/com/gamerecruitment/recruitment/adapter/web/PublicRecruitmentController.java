@@ -15,10 +15,15 @@ import org.springframework.web.bind.annotation.*;
 public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
   private final RecruitmentQueries queries;
   private final Clock clock;
+  private final RecruitmentCommandController commands;
+  private final jakarta.servlet.http.HttpServletRequest servletRequest;
 
-  public PublicRecruitmentController(RecruitmentQueries queries, Clock clock) {
+  public PublicRecruitmentController(RecruitmentQueries queries, Clock clock,
+      RecruitmentCommandController commands, jakarta.servlet.http.HttpServletRequest servletRequest) {
     this.queries = queries;
     this.clock = clock;
+    this.commands = commands;
+    this.servletRequest = servletRequest;
   }
 
   @Override
@@ -68,7 +73,11 @@ public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
 
   @Override
   public ResponseEntity<RecruitmentDetail> createRecruitment(CreateRecruitmentRequest request) {
-    throw new UnsupportedOperationException("Implemented with US2");
+    var current = (com.gamerecruitment.account.adapter.security.CurrentAccountAuthenticator.Current)
+        servletRequest.getAttribute("currentAccount");
+    UUID id = commands.create(request, current.account().id());
+    return ResponseEntity.created(java.net.URI.create("/api/recruitments/" + id))
+        .body(getRecruitment(id).getBody());
   }
 
   @Override
