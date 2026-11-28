@@ -61,9 +61,9 @@ test("duplicate ID is explained on registration screen", async ({ page }) => {
   }
 });
 
-test("multiline credentials preserve input and password text stays masked", async ({ page }) => {
+test("password stays single-line and masked while display names preserve newlines", async ({ page }) => {
   const id = "lines_" + Date.now();
-  const secret = "  日本語Pass\nphrase12345  ";
+  const secret = "  日本語Passphrase12345  ";
   const name = "もち\n募集者";
   await page.goto("/register");
   await page.getByLabel("ログインID").fill(id);
@@ -71,8 +71,13 @@ test("multiline credentials preserve input and password text stays masked", asyn
   await expect(field).toBeEnabled();
   await field.fill(secret);
   await expect(field).toHaveValue(secret);
-  await expect(field).toHaveCSS("-webkit-text-security", "disc");
-  await expect(field).not.toHaveAttribute("type", "text");
+  await expect(field).toHaveAttribute("type", "password");
+  await field.evaluate(element=>{
+    const clipboardData=new DataTransfer();clipboardData.setData("text","different\npassword-12345");
+    element.dispatchEvent(new ClipboardEvent("paste",{clipboardData,bubbles:true,cancelable:true}));
+  });
+  await expect(page.getByRole("alert")).toContainText("改行");
+  await expect(field).toHaveValue(secret);
   await page.getByLabel("表示名").fill(name);
   const registered = page.waitForRequest(request => request.url().endsWith("/api/accounts") && request.method() === "POST");
   await page.getByRole("button", { name: "登録する" }).click();
@@ -81,7 +86,7 @@ test("multiline credentials preserve input and password text stays masked", asyn
   await page.getByRole("link", { name: "ログインへ進む" }).click();
   await page.getByLabel("ログインID").fill(id);
   await page.getByLabel("パスワード").fill(secret);
-  await expect(page.getByLabel("パスワード")).toHaveCSS("-webkit-text-security", "disc");
+  await expect(page.getByLabel("パスワード")).toHaveAttribute("type", "password");
   const loggedIn = page.waitForRequest(request => request.url().endsWith("/api/auth/login") && request.method() === "POST");
   await page.getByRole("button", { name: "ログインする" }).click();
   expect((await loggedIn).postDataJSON()).toEqual({ loginId: id, password: secret });
@@ -91,7 +96,7 @@ test("multiline credentials preserve input and password text stays masked", asyn
   await page.getByRole("button", { name: "ログアウト", exact: true }).click();
   await expect(page.getByText("ログインしていません。")).toBeVisible();
   await page.getByLabel("ログインID").fill(id);
-  await page.getByLabel("パスワード").fill(secret.replace("\n", ""));
+  await page.getByLabel("パスワード").fill(secret.trim());
   await page.getByRole("button", { name: "ログインする" }).click();
   await expect(page.getByRole("alert")).toContainText("一致しません");
 });

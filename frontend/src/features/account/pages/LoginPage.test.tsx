@@ -29,10 +29,10 @@ for (const [status, code, message] of [
   });
 }
 
-it("sends a multiline password unchanged", async () => {
+it("sends a single-line password unchanged", async () => {
   mock.login.mockReset().mockResolvedValue(undefined);
   render(<LoginPage />);
-  const password = "  日本語Pass\nphrase12345  ";
+  const password = "  日本語Passphrase12345  ";
   fireEvent.change(screen.getByLabelText("ログインID"), { target: { value: "player_a" } });
   fireEvent.change(screen.getByLabelText("パスワード"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: "ログインする" }));
