@@ -1,22 +1,6 @@
-import { useState } from "react";
 import { useAuth } from "../AuthProvider";
 export default function AccountStatus() {
-  const { state, loading, error, logout } = useAuth();
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function exit() {
-    setBusy(true);
-    setMessage("");
-    try {
-      await logout();
-    } catch (e) {
-      setMessage(
-        e instanceof Error ? e.message : "ログアウトできませんでした。",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { state, loading, error } = useAuth();
   return (
     <section aria-label="ログイン状態">
       {loading ? (
@@ -30,14 +14,11 @@ export default function AccountStatus() {
               {new Date(state.expiresAt).toLocaleString("ja-JP")}
             </time>
           </p>
-          <button disabled={busy} onClick={exit}>
-            {busy ? "処理中…" : "ログアウト"}
-          </button>
         </>
       ) : (
         <p>ログインしていません。</p>
       )}
-      {(error || message) && <p role="alert">{message || error}</p>}
+      {error && <p role="alert">{error}</p>}
     </section>
   );
 }

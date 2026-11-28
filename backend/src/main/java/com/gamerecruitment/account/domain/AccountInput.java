@@ -4,6 +4,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 public final class AccountInput {
+  private static final Pattern LINE_BREAK = Pattern.compile("\\R");
   private static final Pattern NON_SPACE =
       Pattern.compile(
           "[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]");
@@ -21,6 +22,8 @@ public final class AccountInput {
   }
 
   public static String password(String value) {
+    if (value != null && LINE_BREAK.matcher(value).find())
+      throw new IllegalArgumentException("password");
     return text(value, 15, 128, "password");
   }
 

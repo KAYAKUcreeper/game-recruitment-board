@@ -51,7 +51,7 @@ public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
               clock.instant());
       return ResponseEntity.ok(
           new RecruitmentPage(
-              result.items().stream().map(this::summary).toList(),
+              result.items().stream().map(PublicRecruitmentController::summary).toList(),
               page,
               RecruitmentPage.PageSizeEnum.NUMBER_20,
               result.hasNext()));
@@ -82,20 +82,20 @@ public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
 
   @Override
   public ResponseEntity<RecruitmentDetail> closeRecruitment(UUID recruitmentId) {
-    throw new UnsupportedOperationException("Implemented with US5");
+    return commands.manage(recruitmentId,"close");
   }
 
   @Override
   public ResponseEntity<RecruitmentDetail> reopenRecruitment(UUID recruitmentId) {
-    throw new UnsupportedOperationException("Implemented with US5");
+    return commands.manage(recruitmentId,"reopen");
   }
 
   @Override
   public ResponseEntity<RecruitmentDetail> cancelRecruitment(UUID recruitmentId) {
-    throw new UnsupportedOperationException("Implemented with US5");
+    return commands.manage(recruitmentId,"cancel");
   }
 
-  private RecruitmentSummary summary(RecruitmentQueries.Summary value) {
+  static RecruitmentSummary summary(RecruitmentQueries.Summary value) {
     return new RecruitmentSummary(
         value.id(),
         GameCode.valueOf(value.game().name()),

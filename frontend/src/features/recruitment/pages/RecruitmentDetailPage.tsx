@@ -6,6 +6,7 @@ import { japanTime } from "./RecruitmentListPage";
 import { useAuth } from "../../account/AuthProvider";
 import ParticipationActions from "../components/ParticipationActions";
 import MeetingInfoPanel from "../components/MeetingInfoPanel";
+import RecruitmentManagement from "../components/RecruitmentManagement";
 export default function RecruitmentDetailPage({ id }: { id: string }) {
   const auth=useAuth();
   const [data, setData] = useState<Detail>();
@@ -29,8 +30,9 @@ export default function RecruitmentDetailPage({ id }: { id: string }) {
       <p className="recruitment-text">{data.description}</p>
       <h3>参加者（{data.participantCount}／{data.capacity}人）</h3>
       {data.participants.length ? <ul>{data.participants.map(person => <li key={person.id}>{person.displayName}</li>)}</ul> : <p>参加者はまだいません。</p>}
-      <ParticipationActions key={auth.state?.account.id ?? "guest"} recruitment={data} accountId={auth.state?.account.id} onJoined={setData}/>
+      <ParticipationActions key={`participation:${auth.state?.account.id ?? "guest"}`} recruitment={data} accountId={auth.state?.account.id} onJoined={setData}/>
       <MeetingInfoPanel recruitment={data} accountId={auth.state?.account.id}/>
+      <RecruitmentManagement key={`management:${auth.state?.account.id ?? "guest"}`} recruitment={data} accountId={auth.state?.account.id} onUpdated={setData}/>
     </>}
   </section>;
 }

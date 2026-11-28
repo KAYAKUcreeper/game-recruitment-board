@@ -2,6 +2,7 @@ import { useEffect,useState } from "react";
 import { getMeetingInfo } from "../api/recruitments";
 import { ApiError } from "../../../shared/api/client";
 import type { Detail,MeetingInfo } from "../api/validation";
+import MeetingInfoEditor from "./MeetingInfoEditor";
 export default function MeetingInfoPanel({recruitment,accountId}:{recruitment:Detail;accountId?:string}) {
   const [now,setNow]=useState(Date.now);
   const [data,setData]=useState<{id:string;accountId:string;value:MeetingInfo}>();
@@ -23,5 +24,8 @@ export default function MeetingInfoPanel({recruitment,accountId}:{recruitment:De
   },[allowed,accountId,recruitment.id,retry]);
   if(!allowed)return null;
   return <section><h3>合流情報</h3><button onClick={()=>setRetry(value=>value+1)}>合流情報を再表示</button>
-    {error?<p role="alert">{error}</p>:data?.id===recruitment.id && data.accountId===accountId?<p className="recruitment-text">{data.value.registered?data.value.text:"合流情報は未登録"}</p>:<p>読み込み中…</p>}</section>;
+    {error?<p role="alert">{error}</p>:data?.id===recruitment.id && data.accountId===accountId?<>
+      <p className="recruitment-text">{data.value.registered?data.value.text:"合流情報は未登録"}</p>
+      {owner && recruitment.state!=="CANCELLED" && Date.parse(recruitment.startsAt)>Math.max(now,Date.now()) && <MeetingInfoEditor key={`${recruitment.id}:${accountId}:${retry}`} id={recruitment.id} initialText={data.value.text} onUpdated={()=>setRetry(value=>value+1)}/>}
+    </>:<p>読み込み中…</p>}</section>;
 }

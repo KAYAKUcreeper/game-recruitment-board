@@ -29,8 +29,8 @@ export default function CreateRecruitmentPage() {
   }
   if (auth.loading) return <p>ログイン状態を確認中…</p>;
   if (!auth.state) return <p>募集作成には<a href="/login">ログイン</a>が必要です。</p>;
-  if (created) return <p>募集を公開しました。<a href={`/recruitments/${created}`}>作成した募集を見る</a></p>;
-  return <section><h2>仲間を募集する</h2><form onSubmit={submit} noValidate>
+  if (created) return <p>募集を公開しました。<a href={`/recruitments/${created}`}>作成した募集を見る</a> ／ <a href="/mypage">マイページで確認する</a></p>;
+  return <section><h2>仲間を募集する</h2><form className="recruitment-form" onSubmit={submit} noValidate>
     <label>ゲーム<select value={game} onChange={event => setGame(event.target.value as Game)}>{Object.entries(games).map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label>
     <label>タイトル<textarea value={title} onChange={event => setTitle(event.target.value)} /></label>
     <label>募集文<textarea value={description} onChange={event => setDescription(event.target.value)} /></label>

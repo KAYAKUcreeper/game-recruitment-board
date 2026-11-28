@@ -10,6 +10,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @Order(-1)
 public class RecruitmentExceptionHandler {
+  @ExceptionHandler(org.apache.tomcat.util.http.InvalidParameterException.class)
+  ResponseEntity<ApiErrorBody> invalidQueryEncoding() {
+    return ResponseEntity.badRequest().body(new ApiErrorBody("VALIDATION_ERROR","入力項目の形式を確認してください。",java.util.List.of()));
+  }
+  @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+  ResponseEntity<ApiErrorBody> missingParameter(org.springframework.web.bind.MissingServletRequestParameterException exception) {
+    return ResponseEntity.badRequest().body(new ApiErrorBody("VALIDATION_ERROR","入力項目を確認してください。",java.util.List.of(exception.getParameterName())));
+  }
   @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
   ResponseEntity<ApiErrorBody> invalidArgument(
       org.springframework.web.method.annotation.MethodArgumentTypeMismatchException exception) {

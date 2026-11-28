@@ -8,3 +8,6 @@ export const listRecruitments = (game: Game | "", currentPage: number) => {
 };
 export const getRecruitment = (id: string) => request(`/recruitments/${encodeURIComponent(id)}`, { method: "GET" }, detail);
 export const getMeetingInfo = (id: string) => request(`/recruitments/${encodeURIComponent(id)}/meeting-info`, {method:"GET"},meetingInfo);
+export type MyKind="created"|"participating";
+export type MyPeriod="upcoming"|"past";
+export const listMyRecruitments=(kind:MyKind,period:MyPeriod,currentPage:number)=>request(`/me/recruitments?${new URLSearchParams({kind,period,page:String(currentPage)})}`,{method:"GET"},page);

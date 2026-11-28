@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { passwordHasLineBreak } from "../input";
+
 interface Props {
   value: string;
   onChange: (value: string) => void;
@@ -6,28 +9,39 @@ interface Props {
 }
 
 export default function PasswordField({ value, onChange, autoComplete, invalid }: Props) {
-  // Hide unsupported fields by default; never fall back to visible password text.
-  const supported = typeof CSS !== "undefined" && CSS.supports("-webkit-text-security", "disc");
+  const [message, setMessage] = useState("");
   return (
     <div>
       <label>
         パスワード
-        <textarea
-          className="password-input"
-          rows={2}
+        <input
+          type="password"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            if (passwordHasLineBreak(event.target.value)) {
+              setMessage("改行を含むパスワードは入力できません。");
+              return;
+            }
+            setMessage("");
+            onChange(event.target.value);
+          }}
+          onPaste={(event) => {
+            if (passwordHasLineBreak(event.clipboardData.getData("text"))) {
+              event.preventDefault();
+              setMessage("改行を含むパスワードは貼り付けできません。");
+            } else setMessage("");
+          }}
           autoComplete={autoComplete}
           autoCapitalize="none"
           spellCheck={false}
-          disabled={!supported}
           aria-invalid={invalid}
           aria-describedby="password-error password-help"
         />
       </label>
       <p id="password-help">
-        {supported ? "15〜128文字。改行も使用できます。" : "パスワードを安全に入力するため、最新版のChromeまたはFirefoxを使用してください。"}
+        15〜128文字。改行は使用できません。
       </p>
+      {message && <p role="alert">{message}</p>}
     </div>
   );
 }

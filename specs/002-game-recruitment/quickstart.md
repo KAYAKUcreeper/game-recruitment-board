@@ -1,6 +1,6 @@
 # 掲示板の起動・受け入れ検証計画
 
-これは設計時のガイド。掲示板コード・マイグレーション・テストは未実装であり、以下は実装後の確認手順である。
+掲示板コード・V3/V4マイグレーション・自動テストを実装済み。以下に起動と検証手順を示す。
 既存の環境/秘密設定/認証/停止手順は[auth quickstart](../001-auth/quickstart.md)を使う。
 
 ## 環境と契約
@@ -8,13 +8,16 @@
 Java 25、Node.js 22系、既存npm lock、PostgreSQL 18.4、Docker Compose、Python契約環境を再利用。
 契約: [OpenAPI](../../schema/game-recruitment/openapi.yaml)、保存/状態: [data-model](data-model.md)、HTTP/エラー: [契約ガイド](contracts/README.md)。
 
-リポジトリルートから、実装後に:
+リポジトリルートから:
 
 ```bash
 ./scripts/init-local-env.sh
 docker compose up -d --wait db
 ./scripts/run-backend.sh
 ```
+
+設定済みなら`./scripts/dev.sh`の1コマンドでも起動できる。http://localhost:5173/ を開き、
+終了時は同じターミナルでCtrl+Cを押す。DBのnamed volumeとデータは保持する。個別起動と同時実行しない。
 
 別ターミナル:
 
@@ -25,7 +28,7 @@ npm --prefix frontend run dev
 
 http://localhost:5173/ を開く。募集者と参加者は別ブラウザcontextで登録・ログインする。V3/V4はFlywayが実装後の起動時に適用する。
 
-## 自動検証（実装後）
+## 自動検証
 
 ```bash
 export JAVA_HOME="$PWD/.tools/jdk-25.0.4.1+1"
@@ -54,9 +57,10 @@ uv sync --project tests/contract --locked
 uv run --project tests/contract pytest tests/contract/test_auth_contract.py tests/contract/test_recruitment_contract.py
 ```
 
-test_recruitment_contract.pyは実装時に作成。CSRF取得、複数の本人fixture、未来の募集、参加者/未参加者/募集者、全12操作の正常/異常、schema照合を含める。更新fixtureは専用DBへ向け、成功がない401/403だけの合格にしない。
+`test_recruitment_contract.py`はCSRF取得、複数の本人fixture、未来の募集、全12操作の正常/異常、5 checks、固定seedを含む。
+同じIDで登録→募集→参加→初期化を2回検証する。Hurl・Playwrightと同時実行しない。
 
-### Hurlのユーザーシナリオ（実装後）
+### Hurlのユーザーシナリオ
 
 HurlはAPI契約の生成検査ではなく、利用者の操作を順番に実行する最終シナリオテストに使用する。公式npmパッケージ`@orangeopensource/hurl` 8.1.0を開発依存としてpackage-lockに固定し、Node.js 22環境から実行する。
 
@@ -72,7 +76,9 @@ npm --prefix frontend exec hurl -- \
   tests/scenarios/*.hurl
 ```
 
-実際のpackage scriptと変数生成は`$speckit-tasks`の実装タスクで確定する。HurlファイルはCookie storeに依存せず、募集者・参加者それぞれのauth_tokenとCSRF値をcaptureして明示的に送る。JWT、パスワード、CSRF値をレポートへ保存しない。
+実行は`./scripts/run-hurl-scenarios.sh`を使う。シナリオごとの専用DB初期化、ID・テスト用パスワード・未来JST日時の生成と直列実行を行う。
+HurlファイルはCookie storeに依存せず、募集者・参加者それぞれのauth_tokenとCSRF値をcaptureして明示的に送る。JWT、パスワード、CSRF値をレポートへ保存しない。
+記法と各シナリオは[Hurlガイド](../../tests/scenarios/README.md)を参照。
 
 Hurlで確認するシナリオ:
 
@@ -120,7 +126,23 @@ SC-001検索1分、SC-002登録〜公開5分、SC-003参加〜合流情報30秒�
 SC-004/005/007は上の実DB・境界・初期化結果を記録する。
 契約の構文/生成、実APIの契約、業務動作、手動受け入れを区別する。部分的な実装検証結果は以下に記録する。
 
-## 実装中の検証結果（2026-11-07）
+## 初版の実装・検証（2026-11-28）
+
+- US4〜US7を実装し、US2で残っていた作成後のマイページ導線も接続した。全12 API操作を利用できる。
+- Java `verify` 253件成功（失敗・エラー・スキップ0）。authと掲示板のOpenAPI検証・Java生成・コンパイル、ArchUnit、実PostgreSQLによる競合・期限・rollback・初期化を含む。
+- 権限表180ケースを純粋なJavaテストで確認。開始直前・ちょうど・直後、募集者・参加者・未参加者、OPEN/FULL/manual/cancelledのclose/reopen/cancel/update/viewを網羅した。
+- 実DBで同時二重取消、取消とclose、reopenとjoin、中止と合流情報更新、親ロック待機後の期限到達を確認。操作途中のDELETE/合流情報UPDATE後に開始時刻へ到達した場合と、管理操作のcommit失敗でもrollbackした。
+- 初期化は専用DBの4表だけを空にし、同じIDで2回繰り返せる。別DB名のguard拒否、通常APIに退会・初期化・募集DELETEがないこと、固定3ゲームの提供を確認した。開発DBは初期化していない。
+- frontend typecheck・Vitest全65件・build成功。参加キャンセル、管理の確認表示、合流情報編集、マイページ4区分/個別ページ/401/空/再表示、業務上の403でCSRFを再取得しないことを含む。
+- 契約生成テストで、不正なqueryエンコード（`%`/`%GG`/不正UTF-8）が500になる問題を検出し、400 VALIDATION_ERRORへ修正。実HTTPの4入力で400とno-storeを再検証した。TRACEはTomcatがアプリ前で拒否するため、追加のno-store検査は契約のGET/POSTを対象とし、5 checksは維持する。
+- Schemathesis 4.30.1: 掲示板の生成12項目と、auth・正常系・不正query・2回初期化の10項目、計22項目が成功（修正後に分割実行）。固定seed 20261010、max_examples 20、既存の5 checksを使用。拒否応答だけでなく全12操作の正常な応答も照合した。
+- Hurl 8.1.0: 3ファイル、計61 HTTP操作が成功。役割別CookieとCSRFをcaptureし、人数・状態・本人一覧・合流情報・エラー・no-storeをassertした。
+- Playwright: Chromiumで募集1・既存auth3の計4シナリオ成功。改行とJST表示、未参加者への非表示、参加→合流情報→取消による即時消去、更新→締切→再開→中止、本人一覧を実際のReact画面で確認した。
+- Firefoxでのブラウザ実行、SC-001/002/003の手動所要時間、SC-006の初見5人評価は未実施。自動テスト成功をこれらの達成結果に置き換えない。画面デザインの見直しは別作業。
+
+再実行は上のJava/frontend、専用環境のSchemathesis、`./scripts/run-hurl-scenarios.sh`、Playwrightの順で行う。DBを共有するHTTPテストは直列実行する。
+
+## 過去の実装中の検証結果（2026-11-07）
 
 ### US3検証（2026-11-14）
 

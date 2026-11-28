@@ -18,15 +18,18 @@ public class RecruitmentCommandController implements ParticipationApi {
   private final TransactionalRecruitmentCommands transactions;
   private final CreateRecruitment create;
   private final JoinRecruitment join;
+  private final CancelParticipation cancel;
+  private final ManageRecruitment manage;
   private final RecruitmentQueries queries;
   private final Clock clock;
   private final jakarta.servlet.http.HttpServletRequest servletRequest;
 
   public RecruitmentCommandController(TransactionalRecruitmentCommands transactions, CreateRecruitment create,
-      JoinRecruitment join, RecruitmentQueries queries, Clock clock, jakarta.servlet.http.HttpServletRequest servletRequest) {
+      JoinRecruitment join, CancelParticipation cancel, ManageRecruitment manage, RecruitmentQueries queries, Clock clock, jakarta.servlet.http.HttpServletRequest servletRequest) {
     this.transactions = transactions;
     this.create = create;
     this.join=join; this.queries=queries; this.clock=clock; this.servletRequest=servletRequest;
+    this.cancel=cancel;this.manage=manage;
   }
 
   public ResponseEntity<RecruitmentDetail> joinRecruitment(UUID recruitmentId) {
@@ -38,7 +41,29 @@ public class RecruitmentCommandController implements ParticipationApi {
   }
 
   public ResponseEntity<RecruitmentDetail> cancelParticipation(UUID recruitmentId) {
-    throw new UnsupportedOperationException("Implemented with US4");
+    return change(recruitmentId, () -> cancel.execute(recruitmentId, accountId()));
+  }
+
+  public ResponseEntity<RecruitmentDetail> manage(UUID recruitmentId, String action) {
+    return change(recruitmentId, () -> {
+      switch(action) {
+        case "close" -> manage.close(recruitmentId, accountId());
+        case "reopen" -> manage.reopen(recruitmentId, accountId());
+        case "cancel" -> manage.cancel(recruitmentId, accountId());
+        default -> throw new IllegalArgumentException("action");
+      }
+    });
+  }
+
+  private UUID accountId() {
+    return ((com.gamerecruitment.account.adapter.security.CurrentAccountAuthenticator.Current)
+        servletRequest.getAttribute("currentAccount")).account().id();
+  }
+
+  private ResponseEntity<RecruitmentDetail> change(UUID id, Runnable action) {
+    transactions.execute(() -> {action.run();return null;});
+    return ResponseEntity.ok(PublicRecruitmentController.detail(queries.publicRecruitment(id,clock.instant())
+        .orElseThrow(() -> new RecruitmentFailure(RecruitmentFailure.Code.RECRUITMENT_NOT_FOUND))));
   }
 
   public UUID create(CreateRecruitmentRequest request, UUID owner) {

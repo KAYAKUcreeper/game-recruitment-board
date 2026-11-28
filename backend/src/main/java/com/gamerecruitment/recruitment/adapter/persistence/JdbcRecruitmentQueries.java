@@ -73,7 +73,16 @@ public class JdbcRecruitmentQueries implements RecruitmentQueries {
 
   public Page myRecruitments(
       UUID accountId, boolean created, boolean upcoming, int page, Instant now) {
-    throw new UnsupportedOperationException("Implemented with US6");
+    String membership=created?"r.organizer_id=:account":"exists(select 1 from participations own where own.recruitment_id=r.id and own.account_id=:account)";
+    String direction=upcoming?" asc":" desc";
+    List<Summary> found=jdbc.sql(
+        "select r.*,a.display_name,(select count(*) from participations p where p.recruitment_id=r.id) participant_count"
+        +" from recruitments r join accounts a on a.id=r.organizer_id where "+membership
+        +" and r.starts_at"+(upcoming?">": "<=")+":now"
+        +" order by r.starts_at"+direction+",r.created_at"+direction+",r.id"+direction+" limit 21 offset :offset")
+        .param("account",accountId).param("now",Timestamp.from(now)).param("offset",offset(page))
+        .query((rs,n)->summary(rs,now)).list();
+    return new Page(List.copyOf(found.subList(0,Math.min(PAGE_SIZE,found.size()))),found.size()>PAGE_SIZE);
   }
 
   private int offset(int page) {
