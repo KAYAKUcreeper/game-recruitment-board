@@ -40,7 +40,7 @@ export async function request<T>(
     );
     if (response.status === 401)
       window.dispatchEvent(new Event("auth-expired"));
-    if (response.status === 403) {
+    if (response.status === 403 && error.body.code === "CSRF_INVALID") {
       csrf = undefined;
       if (path !== "/auth/csrf") await refreshCsrf().catch(() => undefined);
     }

@@ -5,6 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class AccountInputTest {
+  @Test void passwordsRejectEveryLineBreakWithoutChangingOtherCharacters() {
+    for(String newline:new String[]{"\n","\r","\r\n","\u000B","\f","\u0085","\u2028","\u2029"})
+      assertThrows(IllegalArgumentException.class,()->AccountInput.password("valid-password-"+newline+"12345"));
+    assertEquals("  日本語Password12345  ",AccountInput.password("  日本語Password12345  "));
+  }
   @Test
   void idBoundsAndNormalization() {
     assertEquals("player_a", AccountInput.loginId("PLAYER_A"));

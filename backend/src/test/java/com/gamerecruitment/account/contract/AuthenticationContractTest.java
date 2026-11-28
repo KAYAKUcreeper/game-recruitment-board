@@ -10,6 +10,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class AuthenticationContractTest extends ApiTestSupport {
+  @Test void registrationAndLoginRejectPasswordsContainingLineBreaks() throws Exception {
+    register("single_line");
+    for(String newline:new String[]{"\n","\r","\r\n","\u000B","\f","\u0085","\u2028","\u2029"}) {
+      var body=Map.of("loginId","single_line_new","password","valid-password"+newline+"12345","displayName","表示名");
+      send("/api/accounts",body,csrf()).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields[0]").value("password"));
+      send("/api/auth/login",Map.of("loginId","single_line","password",body.get("password")),csrf()).andExpect(status().isBadRequest());
+    }
+    assertEquals(1,jdbc.queryForObject("select count(*) from accounts",Integer.class));
+  }
   @Test
   void loginAndCookieRules() throws Exception {
     register("player_a");

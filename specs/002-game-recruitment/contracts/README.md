@@ -1,6 +1,6 @@
 # 掲示板API契約ガイド
 
-正本: [schema/game-recruitment/openapi.yaml](../../../schema/game-recruitment/openapi.yaml)。業務要件: [spec.md](../spec.md)。保存/状態: [data-model.md](../data-model.md)。設計済み、掲示板APIは未実装。
+正本: [schema/game-recruitment/openapi.yaml](../../../schema/game-recruitment/openapi.yaml)。業務要件: [spec.md](../spec.md)。保存/状態: [data-model.md](../data-model.md)。全12操作を実装済み。検証結果は下記と[quickstart](../quickstart.md)に記録する。
 
 ## API一覧（/api配下）
 
@@ -59,6 +59,9 @@ GET /auth/csrfはauth契約の操作であり、掲示板契約に重複定義�
 - participantsはjoinedAt順（同時は本人ID）で表示名の重複を許容。UUIDで本人判定。
 - マイページはkind=created/participating、period=upcoming/pastを明示。UIは4区分を表示し、次ページを区分ごとに管理。
 - 一覧/詳細のゲーム・タイトル・文章・表示名はプレーンテキストで表示。textareaで改行を保持し、改行が保存される境界/ブラウザテストを実施。
+- タイトル・募集文・合流情報の入力欄は手動でサイズ変更できないようにする。募集作成と合流情報編集の両画面に適用する。
+- 全ページ共通の見出し「ゲーム募集掲示板」は中央揃えで表示する。
+- 上部ナビゲーションは各項目を等間隔に並べた小さめのボタンとして表示し、ホバー時とキーボードフォーカス時に枠を表示する。リンクによるページ移動とログアウトの動作は維持する。
 - 存在しない募集は専用表示、空の一覧は空である説明。エラー時の人数や成功状態を推測して書き換えず、再表示する。
 - 画面: `/`一覧、`/recruitments/new`作成、`/recruitments/:id`詳細、`/mypage`本人一覧。既存`/register`・`/login`を維持。history/popstateの最小ルーティングを使い、専用Router依存は必須にしない。
 - ログアウト/401/期限到達・参加キャンセル時にprivate合流情報の画面stateを消す。公開情報は維持。保存コピーを消す機能はない。
@@ -73,6 +76,15 @@ Unicode文字数とconst、未知JSON、整数の型、未来時刻、権限は�
 CurrentAccountFilter/SecurityConfigurationに保護経路を追加し、公開GETの認証スキップと私有GETの保護を先にテストする。
 
 ## 検証状況
+
+### 実装後の検証（2026-11-28）
+
+- OpenAPI Generator 7.26.0: auth・掲示板の検証、別packageへの生成とJava 25でのコンパイルが成功。OpenAPI正本の変更はない。
+- Java `verify` 253件、frontend型チェック・Vitest 65件・buildが成功。内向き依存、実DB競合・期限・rollback・初期化を含む。
+- Schemathesis 4.30.1: 修正後の掲示板生成12項目とauth・明示シナリオ等10項目、計22項目が成功（分割実行）。5 checks、seed 20261010、max_examples 20。全12操作の正常系と400/401/403/404/409/415を照合した。
+- 生成テストが検出した不正queryエンコードの500を400 VALIDATION_ERRORへ修正し、実HTTPの4入力で回帰確認。TRACEはTomcatがアプリ処理前に拒否するため、追加のno-store assertはauthと同じGET/POSTに適用する。
+- Hurl 8.1.0の3シナリオ（61 HTTP操作）が成功。本人UUID、人数・状態・合流情報権限、公開情報の非漏えい、no-storeを確認。
+- ブラウザ実行と手動目標の状況・コマンドは[quickstart](../quickstart.md)を参照。JWT・CSRF・パスワードは結果に記録しない。
 
 設計時の静的検証結果をここへ追記する。Generatorのvalidate/生成成功は業務動作や実APIの合格を意味しない。
 実装後は[quickstart](../quickstart.md)に従い、Schemathesisの契約検証、Hurlのユーザーシナリオ、独立した業務ルールテストを実行する。

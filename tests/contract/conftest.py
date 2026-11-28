@@ -10,6 +10,7 @@ from hypothesis import settings
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = schemathesis.openapi.from_path(ROOT / "schema/auth/openapi.yaml")
+RECRUITMENT_SCHEMA = schemathesis.openapi.from_path(ROOT / "schema/game-recruitment/openapi.yaml")
 CHECKS = [checks.not_a_server_error, checks.status_code_conformance, checks.content_type_conformance, checks.response_headers_conformance, checks.response_schema_conformance]
 BASE_URL = os.getenv("CONTRACT_BASE_URL", "http://127.0.0.1:8081/api")
 settings.register_profile("contract", max_examples=20, deadline=None, derandomize=True)

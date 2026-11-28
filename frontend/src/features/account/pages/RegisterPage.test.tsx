@@ -82,8 +82,8 @@ it("shows duplicate-ID error from API", async () => {
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
-it("preserves line breaks in password and display name", async () => {
-  const password = "  日本語Pass\nphrase12345  ";
+it("preserves password whitespace and display name line breaks", async () => {
+  const password = "  日本語Passphrase12345  ";
   const displayName = "もち\n募集者";
   response = { id: "c31568e5-1234-4ec7-9819-6653ac03de51", displayName };
   render(<RegisterPage />);

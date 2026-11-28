@@ -6,6 +6,13 @@ afterEach(() => {
   document.cookie = "XSRF-TOKEN=; Max-Age=0; Path=/";
 });
 describe("API client", () => {
+  it("does not treat business permission denial as a CSRF failure", async () => {
+    const fetch=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({token:"current",headerName:"X-XSRF-TOKEN"})))
+      .mockResolvedValueOnce(new Response(JSON.stringify({code:"NOT_OWNER",message:"募集者だけ",fields:[]}),{status:403}));
+    vi.stubGlobal("fetch",fetch);await refreshCsrf();
+    await expect(post("/recruitments/id/close",undefined,v=>v)).rejects.toBeInstanceOf(ApiError);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
   it("sends CSRF and cookies without retrying failed POST", async () => {
     const fetch = vi
       .fn()
