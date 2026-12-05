@@ -147,7 +147,9 @@ Java verify全258件、frontend全73テスト・型チェック・buildが成功
 - **時計対処後はSchemathesis全22項目が成功**（331.17秒、失敗0）。Ubuntu内のsystemd-timesyncdを停止・自動起動無効にし、Windows/WSL標準同期を維持した。安定後の90秒測定2回で逆行0回、進む速さも正常だった。Windowsと比較した測定、原因、変更・復旧手順は[調査記録](../../docs/wsl-clock.md)へ保存。T059を完了した。WSLを再起動しての確認は未実施。
 - 一時的な診断コードは除去した。認証の発行時刻検証・3600秒の期限・猶予0秒は変更していない。成功するまでの再試行やsleepを契約テストへ追加していない。
 - NeonのFree/PG18/Ohioに接続し、一時ブランチでV1〜V5と公開用イメージのChromium 4シナリオが成功。初回の起動途中の接続リセットを受け、production用Playwrightに最大60秒のAPI起動待ちを追加した。その後productionにもV1〜V5を適用し、games3件と業務4表が0件であることを確認した。JDBC verify-full接続と別の外部TLS証明書/ホスト名検証（TLSv1.3）も成功した。
-- Renderは認証済みで、Ohio向けrender.yamlのサーバー側validateが成功。公開URLと公開HTTPSでのスモークテストは未実施で、T061はまだ未完了。初見評価・手動所要時間・Firefoxも引き続き未実施。
+- Render Free/Docker/Ohioへcommit `702bad6`を公開。https://game-recruitment-board.onrender.com/ でHTTPSの登録・ログイン・Secure/HttpOnly Cookie・募集作成・参加・合流情報・参加取消・開催中止・ログアウトが成功した。合流情報は未ログイン401/未参加403、ログアウト後は保護API401を確認。トップ・登録・ログイン・マイページの直接GETとゲーム一覧APIも200。
+- Renderを再起動し、異なるインスタンスでの新しい起動ログと公開HTTPS応答を確認。Neonのアカウント2件・中止済み募集1件・参加0件・失効トークン2件・ゲーム3件とmigration履歴V1〜V5が保持された。検証用のNeon子ブランチとローカルコンテナは削除・停止済み。ローカル.envは変更せず、.neonはproductionに関連付けてGit/Docker対象外にした。
+- T061を完了。初見評価・手動所要時間・Firefoxは引き続き未実施。公開設定・更新方法はdocs/deployment.mdへ記録した。Renderの自動デプロイはoffで、後続の資料だけのコミットを公開コードへ自動反映しない。
 
 ### 初版時点の記録
 

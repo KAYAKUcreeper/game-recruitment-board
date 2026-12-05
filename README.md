@@ -1,9 +1,13 @@
 # ゲーム募集掲示板
 
+公開URL: **https://game-recruitment-board.onrender.com/**
+
+Render FreeとNeon Freeで公開。休止後の最初のアクセスは起動待ちが発生することがある。
+
 Java/Spring Boot、React/TypeScript、PostgreSQLを使う学習用Webアプリ。
 アカウント登録・ログイン・ログアウト、募集検索・作成・参加・参加キャンセル、
 募集者による締め切り・再開・中止、合流情報の閲覧・更新、マイページを実装済み。
-画面デザインの見直しを反映済み。手動の使いやすさ評価と公開URLでの確認は今後実施する。
+画面デザインの見直しと公開HTTPSでの主要操作確認を実施済み。手動の使いやすさ評価は今後実施する。
 
 公開準備の構成・設定手順は[公開手順](docs/deployment.md)、開発工程を含む発表の下書きは[発表構成](docs/presentation.md)を参照。
 WSLでログイン直後に認証が失敗する場合は[時計の調査・対処記録](docs/wsl-clock.md)を参照。

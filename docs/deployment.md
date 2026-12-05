@@ -1,6 +1,22 @@
 # 公開手順：Render + Neon
 
-準備日: 2026-12-05。公開URLでの検証は未実施。ローカル開発は引き続き`./scripts/dev.sh`を使う。
+公開日: 2026-12-05。公開URLは **https://game-recruitment-board.onrender.com/** 。ローカル開発は引き続き`./scripts/dev.sh`を使う。
+
+## 公開した環境
+
+| 項目 | 設定 |
+| --- | --- |
+| Render | Free / Docker / Ohio / `game-recruitment-board` |
+| Neon | Free / PostgreSQL 18 / Ohio / `game-recruitment-boad` / production |
+| ソース | GitHubの`8-deploy`ブランチ、公開時commit `702bad6` |
+| ヘルスチェック | `/api/games` |
+| 自動デプロイ | off。pushしただけでは更新しない |
+
+今回はRender公式CLIで認証し、公式APIへ環境変数を渡して作成した。秘密値はコマンド引数や共有ログに出していない。`render.yaml`は同じ構成を再現するための設定で、作成済みサービスはBlueprintの自動同期には接続していない。
+
+公開HTTPSで登録・ログイン・Secure/HttpOnly Cookie・募集作成・参加・合流情報の権限制御・参加キャンセル・開催中止・ログアウトを実ブラウザで確認済み。確認用アカウント2件と中止済み募集1件が残り、公開一覧に確認用の募集中投稿は残していない。
+
+Renderの再起動後、新しいインスタンスの起動ログとHTTPS応答を確認し、アカウント2・募集1・参加0・失効トークン2・ゲーム3件およびFlyway V1〜V5が保持されたことを確認した。Neonの一時検証ブランチとローカル検証コンテナは後片付け済み。
 
 ## 構成と費用
 
@@ -44,7 +60,7 @@ DBパスワードや接続情報をチャットやGitへ貼らない。Neonの[�
 | DB_URL | `jdbc:postgresql://<Neonのホスト>/<DB名>?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory`。ユーザー名とパスワードはURLに含めない |
 | DB_USERNAME | Neonに表示されたDBユーザー名 |
 | DB_PASSWORD | Neonに表示されたDBパスワード |
-| APP_JWT_SECRET_BASE64 | Blueprintがランダムな256bit鍵を自動生成するため手入力不要 |
+| APP_JWT_SECRET_BASE64 | Blueprintでは自動生成。今回はランダムな256bit鍵を生成し、API経由で設定済み |
 
 `sslmode=verify-full`でTLSと接続先を検証し、`DefaultJavaSSLFactory`でJREの信頼済みCAを使う。[pgJDBC公式](https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ssl/DefaultJavaSSLFactory.html)。NeonのJava接続例に追加パラメーターがあれば併せて確認する。HTTPSのOriginはRenderの`RENDER_EXTERNAL_URL`から取得する。独自ドメインへ変更するときだけ`APP_ALLOWED_ORIGIN=https://実際のホスト名`を設定する（末尾スラッシュなし）。
 
@@ -52,6 +68,8 @@ DBパスワードや接続情報をチャットやGitへ貼らない。Neonの[�
 5. `/api/games`のhealth checkが成功し、Liveになるのを待つ。
 
 `render.yaml`では自動デプロイをoffにしている。更新はテスト・コミット・プッシュ後、RenderのManual Deployから行う。
+
+作成済みサービスを更新するときは、Render Dashboardで`game-recruitment-board`を開き、Manual DeployからDeploy latest commitを選ぶ。新しいBlueprintを作る操作ではなく、既存サービスを更新する。リージョン・環境変数などの設定変更はDashboardかCLI/APIで行う。
 
 公式資料: [Docker](https://render.com/docs/docker)、[Blueprint](https://render.com/docs/blueprint-spec)、[環境変数](https://render.com/docs/environment-variables)。
 

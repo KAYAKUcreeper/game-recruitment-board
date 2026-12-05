@@ -312,7 +312,7 @@ T029の同時参加テストは共有DBとlock制御を使うため単独で実�
 - [X] T059 Java verify、frontend型チェック・Vitest/build、Schemathesis、Hurl、更新後UIのPlaywrightを実行し、秘密値なしで結果をquickstartへ記録する。
 - [X] T060 公開先の条件を確認し、HTTPS同一オリジンでReact・Spring Boot・永続PostgreSQLを動かす公開設定と手順を準備し、ローカルで公開用buildを確認する。
   - productionの画面ルーティング・API保護テストを先に作り、production profile、SPA controller/security、Dockerfile、render.yaml、docs/deployment.mdを追加する。非root・512MBで起動を確認する。専用DBのローカル公開用コンテナに対してもChromium 4シナリオを再利用する。
-- [ ] T061 公開環境への接続情報が揃い、利用料金の条件を確認できたら公開し、公開URLで登録・ログイン・募集・参加・キャンセルを確認して結果を記録する。未公開を公開済みと記録しない。
+- [X] T061 公開環境への接続情報が揃い、利用料金の条件を確認できたら公開し、公開URLで登録・ログイン・募集・参加・キャンセルを確認して結果を記録する。未公開を公開済みと記録しない。
 - [X] T062 開発工程、アカウントの目的、ゲームマスタ、同時参加対策と各テスト、公開の結果を発表用資料へまとめる。未達成の公開・手動評価は明示する。
 
 T059補足（2026-12-05）: Java262・frontend73・Hurl3・通常/公開用Chromium各4が成功。時計逆行によるSchemathesisの準備処理401は、WSL内の重複するNTP同期を停止・自動起動無効にして解消した。安定後の90秒計測2回は逆行0、Schemathesis最終全体実行は22成功/失敗0（331.17秒）。詳細はquickstartとdocs/wsl-clock.md参照。
