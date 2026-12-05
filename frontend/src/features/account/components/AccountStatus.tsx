@@ -7,7 +7,7 @@ export default function AccountStatus() {
         <p>状態を確認しています…</p>
       ) : state ? (
         <>
-          <p>{state.account.displayName}さんでログイン中</p>
+          <p>{state.account.displayName}でログイン中</p>
           <p>
             有効期限：
             <time dateTime={state.expiresAt}>

@@ -5,7 +5,7 @@ async function login(page: Page, id: string) {
   await page.getByLabel("ログインID").fill(id);
   await page.getByLabel("パスワード").fill(password);
   await page.getByRole("button", { name: "ログインする" }).click();
-  await expect(page.getByText("ブラウザ利用者さんでログイン中")).toBeVisible();
+  await expect(page.getByText("ブラウザ利用者でログイン中")).toBeVisible();
 }
 test("registration, shared tabs, independent devices and copied-token rejection", async ({
   page,
@@ -26,7 +26,7 @@ test("registration, shared tabs, independent devices and copied-token rejection"
   const oldState = await page.context().storageState();
   const tab = await page.context().newPage();
   await tab.goto("/login");
-  await expect(tab.getByText("ブラウザ利用者さんでログイン中")).toBeVisible();
+  await expect(tab.getByText("ブラウザ利用者でログイン中")).toBeVisible();
   const device = await browser.newContext();
   const other = await device.newPage();
   await login(other, id);
@@ -35,7 +35,7 @@ test("registration, shared tabs, independent devices and copied-token rejection"
   await tab.reload();
   await expect(tab.getByText("ログインしていません。")).toBeVisible();
   await other.reload();
-  await expect(other.getByText("ブラウザ利用者さんでログイン中")).toBeVisible();
+  await expect(other.getByText("ブラウザ利用者でログイン中")).toBeVisible();
   const copied = await playwright.request.newContext({
     baseURL: "http://localhost:5174",
     storageState: oldState,
@@ -90,7 +90,7 @@ test("password stays single-line and masked while display names preserve newline
   const loggedIn = page.waitForRequest(request => request.url().endsWith("/api/auth/login") && request.method() === "POST");
   await page.getByRole("button", { name: "ログインする" }).click();
   expect((await loggedIn).postDataJSON()).toEqual({ loginId: id, password: secret });
-  await expect(page.getByText("もち 募集者さんでログイン中")).toBeVisible();
+  await expect(page.getByText("もち 募集者でログイン中")).toBeVisible();
   const profile = await page.request.get("/api/auth/me");
   expect((await profile.json()).account.displayName).toBe(name);
   await page.getByRole("button", { name: "ログアウト", exact: true }).click();

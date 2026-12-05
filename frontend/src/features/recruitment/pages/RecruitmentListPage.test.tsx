@@ -11,7 +11,7 @@ it("filters games, changes page and displays dates in Japan time", async () => {
     : { items: [item], page: url.includes("page=2") ? 2 : 1, pageSize: 20, hasNext: true })));
   vi.stubGlobal("fetch", fetcher);
   render(<RecruitmentListPage />);
-  expect(await screen.findByText("夜の募集")).toHaveAttribute("href", `/recruitments/${id}`);
+  expect(await screen.findByRole("link", { name: "夜の募集" })).toHaveAttribute("href", `/recruitments/${id}`);
   expect(screen.getByText(/2026\/11\/08 00:00/)).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("ゲーム"), { target: { value: "APEX_LEGENDS" } });
   await screen.findByText("夜の募集");

@@ -23,9 +23,10 @@ export default function MeetingInfoPanel({recruitment,accountId}:{recruitment:De
     return ()=>{active=false;};
   },[allowed,accountId,recruitment.id,retry]);
   if(!allowed)return null;
-  return <section><h3>合流情報</h3><button onClick={()=>setRetry(value=>value+1)}>合流情報を再表示</button>
+  return <section className="recruitment-panel recruitment-meeting" aria-labelledby="meeting-info-title">
+    <div className="recruitment-panel-heading"><h3 id="meeting-info-title">合流情報</h3><button className="button-subtle" onClick={()=>setRetry(value=>value+1)}>合流情報を再表示</button></div>
     {error?<p role="alert">{error}</p>:data?.id===recruitment.id && data.accountId===accountId?<>
-      <p className="recruitment-text">{data.value.registered?data.value.text:"合流情報は未登録"}</p>
+      <p className="recruitment-text recruitment-meeting-text">{data.value.registered?data.value.text:"合流情報は未登録"}</p>
       {owner && recruitment.state!=="CANCELLED" && Date.parse(recruitment.startsAt)>Math.max(now,Date.now()) && <MeetingInfoEditor key={`${recruitment.id}:${accountId}:${retry}`} id={recruitment.id} initialText={data.value.text} onUpdated={()=>setRetry(value=>value+1)}/>}
     </>:<p>読み込み中…</p>}</section>;
 }

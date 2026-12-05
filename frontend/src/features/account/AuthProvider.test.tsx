@@ -91,7 +91,7 @@ it("shows a fixed expiry, expires exactly on time and uses a new login expiry", 
   await act(async () => { vi.advanceTimersByTime(3599000); });
   fireEvent(window, new Event("focus"));
   await act(async () => { await Promise.resolve(); });
-  expect(screen.getByText("もちさんでログイン中")).toBeVisible();
+  expect(screen.getByText("もちでログイン中")).toBeVisible();
   expect(document.querySelector("time")).toHaveAttribute("datetime", state.expiresAt);
   await act(async () => { vi.advanceTimersByTime(1000); });
   expect(screen.getByText("ログインしていません。")).toBeVisible();
@@ -104,5 +104,5 @@ it("shows a fixed expiry, expires exactly on time and uses a new login expiry", 
   fireEvent.click(screen.getByRole("button", { name: "ログインする" }));
   await act(async () => { await Promise.resolve(); });
   expect(document.querySelector("time")).toHaveAttribute("datetime", next.expiresAt);
-  expect(screen.getByText("もちさんでログイン中")).toBeVisible();
+  expect(screen.getByText("もちでログイン中")).toBeVisible();
 });

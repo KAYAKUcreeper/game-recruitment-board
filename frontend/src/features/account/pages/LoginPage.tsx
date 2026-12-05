@@ -25,7 +25,7 @@ export default function LoginPage() {
       setBusy(false);
     }
   }
-  if (auth.state) return null;
+  if (auth.state) return <p role="status">ログインが完了しました。</p>;
   return (
     <section>
       <h2>ログイン</h2>

@@ -14,7 +14,7 @@ export default function MeetingInfoEditor({id,initialText="",onUpdated}:{id:stri
     catch(error){setError(error instanceof ApiError?error.body.message:"保存結果を確認できませんでした。再表示してください。");}
     finally{setBusy(false);}
   }
-  return <form className="recruitment-form" onSubmit={save}><label>合流情報を編集<textarea value={text} onChange={event=>setText(event.target.value)}/></label>
+  return <form className="recruitment-form recruitment-meeting-editor" onSubmit={save}><label>合流情報を編集<textarea rows={4} value={text} onChange={event=>setText(event.target.value)}/></label>
     <p>空欄で保存すると未登録に戻ります。</p><button disabled={busy}>合流情報を保存</button>
     {error && <p role="alert">{error}</p>}{success && <p role="status">合流情報を保存しました。</p>}
   </form>;
