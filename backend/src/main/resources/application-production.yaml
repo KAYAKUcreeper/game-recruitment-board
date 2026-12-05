@@ -1,0 +1,12 @@
+server:
+  address: 0.0.0.0
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+app:
+  allowed-origin: ${APP_ALLOWED_ORIGIN:${RENDER_EXTERNAL_URL}}
+  secure-cookies: true

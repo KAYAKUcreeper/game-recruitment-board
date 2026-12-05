@@ -37,7 +37,7 @@ test("registration, shared tabs, independent devices and copied-token rejection"
   await other.reload();
   await expect(other.getByText("ブラウザ利用者でログイン中")).toBeVisible();
   const copied = await playwright.request.newContext({
-    baseURL: "http://localhost:5174",
+    baseURL: new URL(page.url()).origin,
     storageState: oldState,
   });
   expect((await copied.get("/api/auth/me")).status()).toBe(401);

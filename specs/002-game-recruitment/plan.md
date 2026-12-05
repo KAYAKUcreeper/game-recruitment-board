@@ -6,10 +6,20 @@
 
 ## Summary
 
+### 公開構成の追加（2026-12-05 / `8-deploy`）
+
+Render Free Web ServiceでReactのbuild成果物を内包したSpring Boot Dockerコンテナを動かし、Neon PostgreSQLへ接続する。永続データをコンテナへ保存しない。公開先のアカウントは利用者が作成し、DB資格情報はRenderの環境変数へ直接設定する。
+
+`production` profileのみ既知の画面パスと静的assetをGET公開する。画面パスはindex.htmlへforwardし、未知のAPIをSPAに変換しない。API用のJWT・CSRF・Origin照合は維持する。公開OriginはAPP_ALLOWED_ORIGIN、未指定ならRenderのRENDER_EXTERNAL_URLとする。PORTへbindし、Secure Cookieを有効にする。DB poolは最大5接続に制限する。
+
+DockerはNode build・JDK package・JRE実行の3段階とし、秘密ファイルをbuild contextから除外する。JREは非rootで実行する。productionの画面公開とAPI保護をテストしてからDocker build、512MBでの起動・画面/API疎通を確認する。公開URLでの確認はローカル検証と分けて記録する。
+
+公式資料: [Render Docker](https://render.com/docs/docker)、[無料枠](https://render.com/docs/free)、[環境変数](https://render.com/docs/environment-variables)、[Neon](https://neon.com/docs/introduction)。確認日2026-12-05。
+
 3ゲームの募集検索、募集作成、承認なしの参加・キャンセル、募集者の受付管理・中止・合流情報、マイページを既存アプリに追加する。
 同じ募集の変更をPostgreSQLの親行ロックで直列化し、参加行数とClockから現在の状態を判断する。
 公開情報と合流情報を別エンドポイントにし、JWT/CSRFの既存基盤を拡張する。
-本段階で設計・契約・実装タスクまでを確定し、掲示板コードとマイグレーションはまだ実装しない。
+初版の設計・契約・実装タスクに基づく実装は完了済み。現在はゲームマスタの最終検証と公開準備を進める。
 
 ## Technical Context
 

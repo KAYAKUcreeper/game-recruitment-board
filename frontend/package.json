@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:production": "playwright test --config playwright.production.config.ts",
     "test:scenario": "hurl --test --no-cookie-store"
   },
   "dependencies": {

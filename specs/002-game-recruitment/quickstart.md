@@ -134,6 +134,20 @@ V5でgamesの3行を初期登録し、既存のrecruitments.gameへ外部キー�
 `GameMasterMigrationTest`がV4の募集・参加・合流情報の保持、不明コードの23503、参照中削除の23001を確認する。`GameMasterQueryTest`はDBの表示順と表示名の読取をrollback付きで確認する。
 Java verify全258件、frontend全73テスト・型チェック・buildが成功。実API・Hurl・ブラウザの最終結果は完了後に追記する。
 
+### 公開準備と最終検証（2026-12-05 / `8-deploy`）
+
+- production追加後のJava verify全262件が成功（失敗・エラー・スキップ0）。productionの画面公開、既知ルートのSPA forward、API保護、Secure Cookie、異なるOriginの拒否を4件追加した。
+- frontend全73件・型チェックが成功。React buildは公開用DockerのNode stageでも成功。
+- 公開用Dockerのbuild成功。Node/JDK/JREの公式イメージをdigest固定し、秘密ファイル・ローカル依存物をcontextから除外した。
+- ローカル公開用コンテナは非root UID/GID 10001、512MiB上限で起動した。待機時メモリ約228.6MiB。画面、静的JS、詳細URLの直接アクセスが200、保護APIの未ログインアクセスが401。大規模な負荷検証は未実施。
+- コンテナ再起動後も専用DBのアカウント12件・募集3件・参加2件・ゲーム3件が保持された。中止済み募集は公開一覧へ出ないため、データ保持はDB件数でも確認した。
+- `render.yaml`をRender公式JSON Schemaで検証し、エラー0件。これはクラウド上の作成成功や公開完了を意味しない。
+- Hurl 3シナリオ（61 HTTP操作）が成功。通常のChromium 4シナリオ、Viteを使わない公開用コンテナのChromium 4シナリオも成功。Secure Cookieを含む登録・ログイン・ログアウト、募集・参加・キャンセルを確認した。
+- 時刻対処前のSchemathesis全体実行は16成功・6失敗。失敗は生成リクエスト前の準備用募集作成が401になるもので、発行直後のJWTのiatが現在時刻より約1秒先になっていた。別のJava時計計測でも45秒間に1502ms/1621msの逆行を2回検出した。WSLのNTPは有効・同期済みの表示だったが、この時点ではT059を未完了とした。
+- **時計対処後はSchemathesis全22項目が成功**（331.17秒、失敗0）。Ubuntu内のsystemd-timesyncdを停止・自動起動無効にし、Windows/WSL標準同期を維持した。安定後の90秒測定2回で逆行0回、進む速さも正常だった。Windowsと比較した測定、原因、変更・復旧手順は[調査記録](../../docs/wsl-clock.md)へ保存。T059を完了した。WSLを再起動しての確認は未実施。
+- 一時的な診断コードは除去した。認証の発行時刻検証・3600秒の期限・猶予0秒は変更していない。成功するまでの再試行やsleepを契約テストへ追加していない。
+- Render/Neonの実アカウント設定、公開URL、公開HTTPSでのスモークテストは未実施。T061は未完了。初見評価・手動所要時間・Firefoxも引き続き未実施。
+
 ### 初版時点の記録
 
 - US4〜US7を実装し、US2で残っていた作成後のマイページ導線も接続した。全12 API操作を利用できる。
