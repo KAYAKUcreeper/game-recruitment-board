@@ -3,7 +3,7 @@ services:
     name: game-recruitment-board
     runtime: docker
     plan: free
-    region: singapore
+    region: ohio
     dockerfilePath: ./Dockerfile
     dockerContext: .
     autoDeployTrigger: "off"

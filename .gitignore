@@ -1,4 +1,5 @@
 .tools/
+.neon
 .env
 .env.*
 !.env.example

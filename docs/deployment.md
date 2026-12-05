@@ -23,6 +23,10 @@ Renderはアプリを動かす場所、Neonは永続データを保存する場�
 3. PostgreSQLは既存検証環境と同じ18を優先する。選べない場合は、提供されるバージョンで互換性を確認してから公開する。
 4. Connect画面でJava/JDBC用の接続情報を確認する。この構成では少数接続とFlywayのため、まず直接接続を使う。
 
+今回の既存プロジェクトは`game-recruitment-boad`（名前は作成時のまま）、Free・PostgreSQL 18・AWS Ohio。これを再利用し、RenderもOhioに合わせる。[Renderのリージョン](https://render.com/docs/regions)。公開前に一時DBブランチで同じmigrationとブラウザシナリオを確認し、確認後にproductionへ適用する。
+
+2026-12-05: 一時ブランチでV1〜V5と公開用イメージのブラウザ4シナリオを確認した後、productionに全migrationを適用済み。productionはgamesの3件のみ、アカウント・募集・参加・失効トークンは0件。接続情報は権限600の`.tools/neon/production.json`へ保存し、Git・Docker buildの対象外とした。通常開発の`.env`は変更していない。
+
 DBパスワードや接続情報をチャットやGitへ貼らない。Neonの[接続ガイド](https://neon.com/docs/connect/connect-from-any-app)を参照する。
 
 ## 2. コードをGitHubへ保存する
@@ -84,7 +88,7 @@ docker run -d --rm --name grb-public-check --memory=512m \
 
 `http://localhost:18080/`を開く。これはローカル確認用のHTTP例外であり、公開先にはHTTPSを使う。ChromiumはlocalhostでSecure Cookieを扱えるが、他のホスト名へ置き換えない。[Cookieの仕様](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)。
 
-`npm --prefix frontend run test:e2e:production`でViteなしのブラウザ4シナリオを実行できる（PlaywrightのブラウザとOS依存ライブラリの準備が必要）。SchemathesisやHurlのresetと同時実行しない。終了時は`docker stop grb-public-check`で検証用コンテナだけを停止する。DBのvolumeは削除しない。
+`npm --prefix frontend run test:e2e:production`でViteなしのブラウザ4シナリオを実行できる（PlaywrightのブラウザとOS依存ライブラリの準備が必要）。最初に`/api/games`が200になるまで最大60秒待ち、migration中の接続リセットを避ける。SchemathesisやHurlのresetと同時実行しない。終了時は`docker stop grb-public-check`で検証用コンテナだけを停止する。DBのvolumeは削除しない。
 
 ## トラブル時
 

@@ -10,6 +10,8 @@
 
 Render Free Web ServiceでReactのbuild成果物を内包したSpring Boot Dockerコンテナを動かし、Neon PostgreSQLへ接続する。永続データをコンテナへ保存しない。公開先のアカウントは利用者が作成し、DB資格情報はRenderの環境変数へ直接設定する。
 
+既存Neonプロジェクト`game-recruitment-boad`はFree・PostgreSQL 18・AWS Ohio（aws-us-east-2）で作成済みのため再利用する。DBとの通信距離を抑えるためRenderもOhioに合わせる。通常ブランチを一時作成してFlyway V1〜V5と画面操作を検証後、productionに同じmigrationを適用する。ローカルの.envは維持し、接続資格情報はGit/Docker contextの対象外の.tools/neonに権限600で保存する。
+
 `production` profileのみ既知の画面パスと静的assetをGET公開する。画面パスはindex.htmlへforwardし、未知のAPIをSPAに変換しない。API用のJWT・CSRF・Origin照合は維持する。公開OriginはAPP_ALLOWED_ORIGIN、未指定ならRenderのRENDER_EXTERNAL_URLとする。PORTへbindし、Secure Cookieを有効にする。DB poolは最大5接続に制限する。
 
 DockerはNode build・JDK package・JRE実行の3段階とし、秘密ファイルをbuild contextから除外する。JREは非rootで実行する。productionの画面公開とAPI保護をテストしてからDocker build、512MBでの起動・画面/API疎通を確認する。公開URLでの確認はローカル検証と分けて記録する。
