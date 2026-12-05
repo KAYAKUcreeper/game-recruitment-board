@@ -305,6 +305,15 @@ T029の同時参加テストは共有DBとlock制御を使うため単独で実�
 5. マイページと安全な初期化。
 6. Schemathesisで契約全体、Hurlで最終ユーザーシナリオ、Playwrightで画面シナリオを確認する。
 
+## Phase 11: ゲームマスタと公開・発表の準備（2026-12-05）
+
+- [X] T057 `GameMasterMigrationTest`と`GameMasterQueryTest`でV4からの移行・データ保持、FK拒否、APIの3件・DB表示順、reset後マスタ保持のテストを先に作る。
+- [X] T058 V5 migration、RecruitmentQueries.GameOption、マスタ読取、既存生成DTOへの変換を実装する。V1〜V4とAPIの3ゲームの許容値は保持する。
+- [ ] T059 Java verify、frontend型チェック・Vitest/build、Schemathesis、Hurl、更新後UIのPlaywrightを実行し、秘密値なしで結果をquickstartへ記録する。
+- [ ] T060 公開先の条件を確認し、HTTPS同一オリジンでReact・Spring Boot・永続PostgreSQLを動かす公開設定と手順を準備し、ローカルで公開用buildを確認する。
+- [ ] T061 公開環境への接続情報が揃い、利用料金の条件を確認できたら公開し、公開URLで登録・ログイン・募集・参加・キャンセルを確認して結果を記録する。未公開を公開済みと記録しない。
+- [ ] T062 開発工程、アカウントの目的、ゲームマスタ、同時参加対策と各テスト、公開の結果を発表用資料へまとめる。未達成の公開・手動評価は明示する。
+
 ## Notes
 
 - 2026-11-28: US4〜US7と横断検証を完了。T027のマイページ導線も接続済みで、全56タスクを完了した。Java 253件、React 65件、契約22項目（修正後の分割実行）、Hurl 3シナリオ、Chromium 4シナリオが成功。未実施の手動所要時間・初見評価・Firefox実行はquickstartへ明記し、合格扱いにしていない。

@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface RecruitmentQueries {
+  record GameOption(Game code, String name) {}
   record Profile(UUID id, String displayName) {}
 
   record Summary(
@@ -34,7 +35,7 @@ public interface RecruitmentQueries {
 
   record Page(List<Summary> items, boolean hasNext) {}
 
-  List<Game> games();
+  List<GameOption> games();
 
   Page publicRecruitments(Optional<Game> game, int page, Instant now);
 

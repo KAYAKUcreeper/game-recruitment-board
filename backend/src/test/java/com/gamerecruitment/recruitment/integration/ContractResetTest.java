@@ -34,7 +34,7 @@ class ContractResetTest extends ApiTestSupport {
           sql.execute("insert into revoked_tokens values ('"+UUID.randomUUID()+"',now()+interval '1 hour',now())");
           sql.execute(reset);
           for(String table:java.util.List.of("accounts","revoked_tokens","recruitments","participations"))try(var rows=sql.executeQuery("select count(*) from "+table)){rows.next();assertEquals(0,rows.getInt(1));}
-          assertEquals(3,com.gamerecruitment.recruitment.domain.Game.values().length);
+          try(var rows=sql.executeQuery("select count(*) from games")){rows.next();assertEquals(3,rows.getInt(1));}
         }
         sql.execute("create database reset_guard_fixture");
       }

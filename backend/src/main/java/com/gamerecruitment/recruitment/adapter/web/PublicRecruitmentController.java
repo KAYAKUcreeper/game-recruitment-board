@@ -33,9 +33,9 @@ public class PublicRecruitmentController implements GamesApi, RecruitmentsApi {
             .map(
                 game ->
                     new com.gamerecruitment.recruitment.adapter.web.generated.model.Game(
-                        GameCode.valueOf(game.name()),
+                        GameCode.valueOf(game.code().name()),
                         com.gamerecruitment.recruitment.adapter.web.generated.model.Game.NameEnum
-                            .valueOf(game.name())))
+                            .fromValue(game.name())))
             .toList();
     return ResponseEntity.ok(new GameList(items));
   }

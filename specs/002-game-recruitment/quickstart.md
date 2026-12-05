@@ -128,6 +128,14 @@ SC-004/005/007は上の実DB・境界・初期化結果を記録する。
 
 ## 初版の実装・検証（2026-11-28）
 
+### ゲームマスタ導入（2026-12-05）
+
+V5でgamesの3行を初期登録し、既存のrecruitments.gameへ外部キーを追加する。V1〜V4は変更しない。開発環境は通常起動時のFlywayで移行し、データ初期化は不要。契約テストのresetは引き続き4表だけを対象とし、gamesを保持する。
+`GameMasterMigrationTest`がV4の募集・参加・合流情報の保持、不明コードの23503、参照中削除の23001を確認する。`GameMasterQueryTest`はDBの表示順と表示名の読取をrollback付きで確認する。
+Java verify全258件、frontend全73テスト・型チェック・buildが成功。実API・Hurl・ブラウザの最終結果は完了後に追記する。
+
+### 初版時点の記録
+
 - US4〜US7を実装し、US2で残っていた作成後のマイページ導線も接続した。全12 API操作を利用できる。
 - Java `verify` 253件成功（失敗・エラー・スキップ0）。authと掲示板のOpenAPI検証・Java生成・コンパイル、ArchUnit、実PostgreSQLによる競合・期限・rollback・初期化を含む。
 - 権限表180ケースを純粋なJavaテストで確認。開始直前・ちょうど・直後、募集者・参加者・未参加者、OPEN/FULL/manual/cancelledのclose/reopen/cancel/update/viewを網羅した。

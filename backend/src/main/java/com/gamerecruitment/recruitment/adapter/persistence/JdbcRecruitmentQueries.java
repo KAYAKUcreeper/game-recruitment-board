@@ -17,8 +17,10 @@ public class JdbcRecruitmentQueries implements RecruitmentQueries {
     this.jdbc = jdbc;
   }
 
-  public List<Game> games() {
-    return List.of(Game.values());
+  public List<GameOption> games() {
+    return jdbc.sql("select code,display_name from games order by sort_order,code")
+        .query((rs,n)->new GameOption(Game.valueOf(rs.getString("code")),rs.getString("display_name")))
+        .list();
   }
 
   public Page publicRecruitments(Optional<Game> game, int page, Instant now) {

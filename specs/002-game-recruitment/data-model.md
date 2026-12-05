@@ -2,7 +2,7 @@
 
 正本: [spec.md](spec.md)。認証情報は[アカウント設計](../001-auth/data-model.md)が管理する。
 
-## Game（固定値）
+## games（対応ゲームマスタ、V5）
 
 | API/保存コード | 表示名 |
 | --- | --- |
@@ -10,7 +10,9 @@
 | APEX_LEGENDS | Apex Legends |
 | OVERWATCH | Overwatch |
 
-Java enumとGET /gamesから提供する。DB CHECKも同じ3値とし、テストで一致を保証する。追加/編集画面・gamesテーブルは不要。
+`code varchar(20) PRIMARY KEY`、`display_name varchar(100) NOT NULL`、`sort_order smallint NOT NULL UNIQUE CHECK (sort_order > 0)`を保存する。コードは英大文字から始まる英大文字・数字・アンダースコアの1〜20文字、表示名は空文字不可とする。
+V5で3行を初期登録し、`GET /games`は`sort_order, code`順にDBからコードと表示名を読む。Java enumとOpenAPIのGameCodeは対応する3コードの入力制約として維持する。現在のAPIの表示名3値とレスポンス形も維持し、対応ゲーム・名称の変更時は契約と画面も先に見直す。
+利用者向けのゲーム管理画面・更新APIは追加しない。マスタはmigrationで管理する。
 
 ## recruitments（V3）
 
@@ -18,7 +20,7 @@ Java enumとGET /gamesから提供する。DB CHECKも同じ3値とし、テス�
 | --- | --- | --- |
 | id | uuid | PRIMARY KEY |
 | organizer_id | uuid | NOT NULL、accounts.id外部キー、ON DELETE RESTRICT |
-| game | varchar(20) | NOT NULL、上の3コードのみCHECK |
+| game | varchar(20) | NOT NULL、V5以降はgames.codeへの外部キー。ON UPDATE/DELETE RESTRICT |
 | title | varchar(100) | NOT NULL、char_length 1〜100 |
 | description | varchar(2000) | NOT NULL、char_length 1〜2000 |
 | starts_at | timestamptz | NOT NULL、秒/小数秒0。作成成立の判定時刻より未来をapplicationで検証 |
@@ -48,6 +50,7 @@ Java enumとGET /gamesから提供する。DB CHECKも同じ3値とし、テス�
 
 ```mermaid
 erDiagram
+    games ||--o{ recruitments : categorizes
     accounts ||--o{ recruitments : organizes
     accounts ||--o{ participations : participates
     recruitments ||--o{ participations : contains
@@ -106,7 +109,11 @@ READ COMMITTEDと、同一親行のSELECT FOR UPDATEを使う。
 ## 初期化
 
 専用game_recruitment_contractの名前確認を既存SQLに残し、participations→recruitments→revoked_tokens/accountsを一括TRUNCATEで整合させる。
-RESTRICT外部キーは通常運用の削除防止。テストでは関連表すべてを同一TRUNCATEに明示し、CASCADE任せで範囲を広げない。固定Game enumは初期化で消えない。
+RESTRICT外部キーは通常運用の削除防止。テストでは関連4表すべてを同一TRUNCATEに明示し、CASCADE任せで範囲を広げない。gamesは初期化対象から外し、マスタ3行を保持する。
 実装後に同じIDで登録・作成・参加を2回確認する。通常利用者向けの削除/初期化APIは作らない。
 
 共通の`backend/src/test/java/com/gamerecruitment/account/ApiTestSupport.java`もTRUNCATE対象へ2つの関連表を追加する。authのテストだけでも新しいFKが適用されるため、accountsだけを初期化してはならない。テスト用の別PostgreSQLだけを対象とする。
+
+## V4からV5への移行（2026-12-05）
+
+既存V1〜V4のSQLとchecksumは変更しない。V5でgames作成→3件seed→recruitments.gameのCHECKを削除→FK追加の順に行う。既存コードをそのまま外部キーとして使用し、募集・参加の削除、列の作り直し、開発DBのresetは行わない。FK追加時に既存値も検証する。

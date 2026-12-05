@@ -17,7 +17,7 @@
 
 **Primary Dependencies**: 既存Spring Boot 4.1.1、MVC/Security/JDBC、Flyway、JOSE、React/React DOM 19.3.0、Vite 8.3.4、Maven Wrapper 3.10.0。アプリケーション用の新しいフレームワークは追加しない。ユーザーシナリオテスト用にHurlを開発依存へ追加する。
 
-**Storage**: PostgreSQL 18.4、既存Docker Compose/named volume。`accounts`を参照する`recruitments`と`participations`の2テーブルを追加。ゲーム一覧はJava enumで固定し、ゲーム管理テーブルは作らない。
+**Storage**: PostgreSQL 18.4、既存Docker Compose/named volume。`accounts`を参照する`recruitments`と`participations`、対応ゲームの`games`マスタを使用する。2026-12-05にゲームマスタ導入へ設計変更した。ゲーム管理画面は作らない。
 
 **Code Generation**: OpenAPI 3.1.1、既存Generator 7.26.0。authと別のMaven executionで`schema/game-recruitment/openapi.yaml`から外側のSpring interface/DTOを生成。別出力ディレクトリとpackageにし、既存auth生成を上書きしない。
 
@@ -31,7 +31,7 @@
 
 **Constraints**: 定員は募集者を除く1〜9人。公開後の本文編集・募集削除・通知・承認はなし。認証失効確認、全POSTのCSRF/Origin照合、no-storeを維持。内側へSpring/JDBC/生成DTOを持ち込まない。入力はサーバーでコードポイント数を検証。
 
-**Scale/Scope**: 7ユーザーストーリー、FR-004〜024、12 API操作。一覧20件/ページ、マイページも各区分20件/ページ。募集本体は2テーブル。履歴の自動削除はしない。
+**Scale/Scope**: 7ユーザーストーリー、FR-004〜025、12 API操作。一覧20件/ページ、マイページも各区分20件/ページ。募集本体2テーブル＋ゲームマスタ。履歴の自動削除はしない。
 
 ## Constitution Check
 
@@ -39,7 +39,7 @@
 | --- | --- | --- |
 | I 仕様先行 | PASS: 既存specに機能・境界・権限あり | PASS: 業務要件を維持し設計/契約のみ作成 |
 | II 内向き依存 | PASS: 既存の機能packageに追加可能 | PASS: repository/query portとClockを内側に置き、SQL/transaction/generated DTOは外側 |
-| III 責務・簡潔さ | PASS: 単一アプリで対応可能 | PASS: 2テーブル、行ロック、導出状態。Redis、イベント基盤、汎用CQRS frameworkなし |
+| III 責務・簡潔さ | PASS: 単一アプリで対応可能 | PASS: 募集本体2テーブル＋ゲームマスタ、行ロック、導出状態。ゲーム管理画面や汎用CRUD frameworkは追加しない |
 | IV テスト可能性 | PASS: 受け入れ例と時刻境界あり | PASS: pure状態/権限判断＋差し替えClock、競合だけ実DBで検証 |
 | V 入力検証 | PASS: 必須/範囲/固定値が定義済み | PASS: JSON境界とdomain双方、Unicode/整数/日時/未知項目のテストを計画 |
 
@@ -177,6 +177,11 @@ backend/src/test/java/com/gamerecruitment/account/ApiTestSupport.java # FK追加
 憲章違反なし。行ロックは同時参加と状態操作の整合に必要。read portは一覧/結合結果の取得責務に必要な範囲で、CQRS製品や別read DBは導入しない。
 
 ## Validation Status
+
+### ゲームマスタ追加計画（2026-12-05、7-game-master）
+
+FR-025に従いV5を追加し、既存V1〜V4は保持する。RecruitmentQueriesに内側の`GameOption(Game code, String name)`を定義し、JdbcRecruitmentQueriesがマスタを取得、web adapterが既存の生成Game DTOへ変換する。domainのGameは対応コードだけを持つ。APIのURL・JSON・3ゲームの許容値は変えず、表示名をDBから取得する。
+旧V4のデータが残る移行、FKによる不明コード・参照中削除の拒否、3件の一覧と順序、既存reset後のマスタ保持を先にテストする。憲章の仕様先行・依存方向・簡潔さ・入力検証を満たす。
 
 設計ゲートは通過。契約の静的確認結果は[契約ガイド](contracts/README.md)へ記録する。
 掲示板実装・実API契約・並列参加・ブラウザ検証は未実施。`$speckit-tasks`と`$speckit-analyze`は完了し、分析で見つかった文書上の不整合を修正済み。次は計画文書を確定して実装へ進む。

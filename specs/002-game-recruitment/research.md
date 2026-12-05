@@ -43,7 +43,9 @@
 
 ## 6. 一覧と固定ゲーム
 
-- Decision: ゲーム3値はdomain enumとGET /games、保存CHECKで固定。一覧はpage>=1、20件固定、21行目でhasNext。未来はstartsAt/createdAt/id昇順、過去は降順。
+- Decision（2026-12-05更新）: ゲームのコード・表示名・表示順をgamesマスタに保存し、募集のgameはコードを外部キーで参照する。対応コードのdomain/API enumは3種類として維持する。一覧はpage>=1、20件固定、21行目でhasNext。未来はstartsAt/createdAt/id昇順、過去は降順。
+- Rationale: 教師からの設計レビューを受け、コードと表示名の関係をDBでも表現し、募集とゲームの参照整合性を保証する。管理画面・任意ゲーム追加APIは設けず、migrationで3件を管理する。V3変更やデータ消去はせずV5で既存データを移行する。
+- Validation: PostgreSQLのSQLSTATEは不明コードが23503（foreign_key_violation）、参照中マスタのON DELETE RESTRICTが23001（restrict_violation）。[PostgreSQL 18のエラーコード](https://www.postgresql.org/docs/18/errcodes-appendix.html)と実DBテストで確認した。
 - Rationale: 最大9人と学習目的に十分単純。マイページはkind/periodによる4区分で同じpaging形を使う。同一時点の順序を固定し、更新が入った別ページ間のsnapshotは保持しない。
 - Alternatives considered: 編集可能ゲーム表、cursor署名、総件数用の別query、read専用DBは不要。
 - Sources: [PostgreSQL LIMIT/OFFSETと一意ORDER BY](https://www.postgresql.org/docs/18/queries-limit.html)。
